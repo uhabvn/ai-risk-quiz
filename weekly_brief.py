@@ -16,8 +16,10 @@ FEEDS = [
     make_url("krebsonsecurity.com", "/feed/"),
     make_url("www.cisa.gov", "/cybersecurity-advisories/all.xml"),
 ]
-AI_TERMS = ("ai", "llm", "model", "agent", "prompt", "dpdp", "governance", "chatbot")
+AI_TERMS = ("ai", "llm", "llms", "model", "models", "agent", "agentic", "prompt", "dpdp", "governance", "chatbot")
 RULE_TERMS = ("enacted", "takes effect", "effective date", "penalty", "final rule", "dpdp", "eu ai act")
+AI_PATTERN = re.compile(r"\b(?:" + "|".join(re.escape(t) for t in AI_TERMS) + r")\b", re.IGNORECASE)
+RULE_PATTERN = re.compile(r"\b(?:" + "|".join(re.escape(t) for t in RULE_TERMS) + r")\b", re.IGNORECASE)
 GUMROAD_URL = make_url("nxpioneer" + ".gumroad.com", "/l/nhlduj")
 QUIZ_URL = make_url("uhabvn.github.io", "/ai-risk-quiz/")
 POST_STATUS = "draft"
@@ -51,8 +53,8 @@ def fetch_items():
             title = (node.findtext("title") or "").strip()
             link = (node.findtext("link") or "").strip()
             summary = clean_text(node.findtext("description") or "")
-            blob = f"{title} {summary}".lower()
-            if title and link and link not in seen and any(k in blob for k in AI_TERMS) and link_ok(link):
+            blob = f"{title} {summary}"
+            if title and link and link not in seen and AI_PATTERN.search(blob) and link_ok(link):
                 seen.add(link)
                 items.append((title, link, summary))
     return items[:4]
@@ -120,7 +122,7 @@ def main():
         f'<p>Spot your gaps in 2 minutes: <a href="{QUIZ_URL}">Take the AI Risk Assessment Quiz</a></p>',
     ]
 
-    rule_hits = [t for t, _, s in items if any(k in f"{t} {s}".lower() for k in RULE_TERMS)]
+    rule_hits = [t for t, _, s in items if RULE_PATTERN.search(f"{t} {s}")]
     if rule_hits:
         md += ["", "## Template Update Suggested (Approve or Ignore)", *[f"- {t}" for t in rule_hits]]
         blocks.append("<p><strong>Note:</strong> Possible enacted rule update spotted this week: " + html.escape("; ".join(rule_hits)) + "</p>")
