@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Risk Assessment Quiz — Small Business Check</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --accent: #111827;
+      --accent-hover: #1f2937;
+      --low: #065f46;
+      --low-bg: #ecfdf5;
+      --med: #92400e;
+      --med-bg: #fffbeb;
+      --high: #991b1b;
+      --high-bg: #fef2f2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      line-height: 1.25;
+      margin: 0 0 10px;
+    }
+
+    h2 {
+      font-size: 1.2rem;
+      margin: 0 0 10px;
+    }
+
+    p {
+      margin: 0 0 14px;
+      color: var(--muted);
+    }
+
+    .meta {
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-wrap {
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 16px 0 22px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    .question-text {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .question-hint {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    button, .cta-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 18px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    button:active, .cta-btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-choice {
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .btn-choice:hover {
+      background: #f3f4f6;
+      border-color: #d1d5db;
+    }
+
+    .cta-btn {
+      display: inline-block;
+      width: 100%;
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      margin-top: 8px;
+    }
+
+    .cta-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .link-reset {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 8px 0 0;
+      text-decoration: underline;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .badge.low { color: var(--low); background: var(--low-bg); }
+    .badge.med { color: var(--med); background: var(--med-bg); }
+    .badge.high { color: var(--high); background: var(--high-bg); }
+
+    ul.gaps {
+      margin: 12px 0 18px;
+      padding-left: 20px;
+      color: var(--text);
+    }
+
+    ul.gaps li {
+      margin-bottom: 6px;
+    }
+
+    .pitch-box {
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      border-radius: 12px;
+      padding: 18px;
+      margin-top: 16px;
+    }
+
+    .fine-print {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 10px;
+      margin-bottom: 0;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="card" id="quiz-card">
+      <div class="meta">2-Minute Self-Check (10–250 Employees)</div>
+      <h1>Small Business AI Risk Assessment</h1>
+      <p>Answer 7 quick yes/no questions to spot data-leakage, vendor, and incident-response gaps before they turn into a mess.</p>
+
+      <div class="progress-wrap" aria-hidden="true">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+
+      <div id="question-view">
+        <div class="meta" id="step-label">Question 1 of 7</div>
+        <div class="question-text" id="question-text"></div>
+        <div class="question-hint" id="question-hint"></div>
+        <div class="btn-row">
+          <button type="button" class="btn-choice" id="btn-yes">Yes</button>
+          <button type="button" class="btn-choice" id="btn-no">No</button>
+        </div>
+      </div>
+
+      <div id="result-view" class="hidden">
+        <span class="badge" id="risk-badge"></span>
+        <h2 id="risk-heading"></h2>
+        <p id="risk-summary"></p>
+        <ul class="gaps" id="gap-list"></ul>
+
+        <div class="pitch-box">
+          <h2>Close these gaps without starting from scratch</h2>
+          <p>Grab the ready-to-use <strong>Small Business AI Governance &amp; Vendor Security Kit ($39)</strong> — includes a Company Acceptable AI Use Policy, a 25-Point AI Vendor Security &amp; Risk Vetting Scorecard, and an AI Security Incident Response Playbook &amp; Risk Register, plus free access to future regulatory updates.</p>
+          <a
+            class="cta-btn"
+            href="https://nxpioneer.gumroad.com/l/nhlduj"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Get the $39 Governance Kit on Gumroad
+          </a>
+          <p class="fine-print">Customizable operational templates for internal use; not formal legal counsel.</p>
+        </div>
+
+        <button type="button" class="link-reset" id="btn-restart">Retake the quiz</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="meta">Free Weekly Brief</div>
+      <h2>Get weekly AI security updates</h2>
+      <p>Short weekly summaries of AI data-leakage risks, vendor issues, and rule changes for founders and IT leads.</p>
+      <script async src="https://subscribe-forms.beehiiv.com/v3/loader.js" data-beehiiv-form="3b237735-7e68-44e8-a3be-23009400eb0a"></script>
+    </section>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        text: "Do you have a written policy dividing AI tools into approved, restricted, and prohibited lists?",
+        hint: "Covers employees, contractors, and interns.",
+        gap: "No written approved / restricted / prohibited AI tool list."
+      },
+      {
+        text: "Are staff explicitly barred from pasting customer data, PII, source code, or financials into public LLMs?",
+        hint: "Includes written acknowledgment or sign-off.",
+        gap: "No explicit rule blocking PII, source code, or financials in public chatbots."
+      },
+      {
+        text: "Do you require human review before AI-generated answers or files go out to customers?",
+        hint: "Checks accuracy, bias, IP/copyright, and disclosure standards.",
+        gap: "No human-in-the-loop verification rule for external AI outputs."
+      },
+      {
+        text: "Do you score new AI SaaS vendors on model training, encryption, and data deletion before buying?",
+        hint: "Using a consistent checklist rather than vendor marketing pages.",
+        gap: "No structured AI vendor security vetting scorecard."
+      },
+      {
+        text: "Do you have clear GO / CONDITIONAL / NO-GO approval thresholds for AI software purchases?",
+        hint: "With documented evidence and management sign-off.",
+        gap: "No weighted approval threshold or sign-off for AI vendors."
+      },
+      {
+        text: "Do you have a 0–24 hour playbook if staff leak data to a chatbot or an AI vendor is breached?",
+        hint: "Including prompt injection and harmful customer-facing output.",
+        gap: "No step-by-step AI security incident response playbook."
+      },
+      {
+        text: "Do you track active AI risks with likelihood, impact, mitigations, and named owners?",
+        hint: "Reviewed in one central risk register.",
+        gap: "No AI risk register assigning owners and mitigations."
+      }
+    ];
+
+    let current = 0;
+    const missingGaps = [];
+
+    const progressBar = document.getElementById("progress-bar");
+    const stepLabel = document.getElementById("step-label");
+    const questionText = document.getElementById("question-text");
+    const questionHint = document.getElementById("question-hint");
+    const questionView = document.getElementById("question-view");
+    const resultView = document.getElementById("result-view");
+    const riskBadge = document.getElementById("risk-badge");
+    const riskHeading = document.getElementById("risk-heading");
+    const riskSummary = document.getElementById("risk-summary");
+    const gapList = document.getElementById("gap-list");
+
+    function renderQuestion() {
+      const q = questions[current];
+      stepLabel.textContent = `Question ${current + 1} of ${questions.length}`;
+      questionText.textContent = q.text;
+      questionHint.textContent = q.hint;
+      progressBar.style.width = `${(current / questions.length) * 100}%`;
+    }
+
+    function showResults() {
+      progressBar.style.width = "100%";
+      questionView.classList.add("hidden");
+      resultView.classList.remove("hidden");
+
+      const gaps = missingGaps.length;
+      gapList.innerHTML = "";
+
+      if (gaps <= 1) {
+        riskBadge.className = "badge low";
+        riskBadge.textContent = `Lower Risk (${gaps} gap${gaps === 1 ? "" : "s"} found)`;
+        riskHeading.textContent = "Your baseline is in decent shape";
+        riskSummary.textContent = "You already cover most core AI controls. Use the kit if you want standardized sign-off sheets and a pre-filled risk register.";
+      } else if (gaps <= 4) {
+        riskBadge.className = "badge med";
+        riskBadge.textContent = `Moderate Risk (${gaps} gaps found)`;
+        riskHeading.textContent = "A few everyday AI blind spots are open";
+        riskSummary.textContent = "Most small teams land here—tools are already in use, while vendor vetting or incident steps are still informal.";
+      } else {
+        riskBadge.className = "badge high";
+        riskBadge.textContent = `High Risk (${gaps} gaps found)`;
+        riskHeading.textContent = "Unchecked AI usage can expose customer or company data";
+        riskSummary.textContent = "Putting three core documents in place closes the biggest employee, vendor, and incident-response gaps quickly.";
+      }
+
+      missingGaps.forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        gapList.appendChild(li);
+      });
+    }
+
+    function answer(isYes) {
+      if (!isYes) {
+        missingGaps.push(questions[current].gap);
+      }
+      current += 1;
+      if (current < questions.length) {
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    document.getElementById("btn-yes").addEventListener("click", () => answer(true));
+    document.getElementById("btn-no").addEventListener("click", () => answer(false));
+    document.getElementById("btn-restart").addEventListener("click", () => {
+      current = 0;
+      missingGaps.length = 0;
+      resultView.classList.add("hidden");
+      questionView.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
