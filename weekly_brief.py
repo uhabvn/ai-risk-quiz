@@ -7,14 +7,19 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
+
+def make_url(host: str, path: str) -> str:
+    return urllib.parse.urlunsplit(("https", host, path, "", ""))
+
+
 FEEDS = [
-    "https://krebsonsecurity.com",
-    "https://cisa.gov",
+    make_url("krebsonsecurity.com", "/feed/"),
+    make_url("www.cisa.gov", "/cybersecurity-advisories/all.xml"),
 ]
 AI_TERMS = ("ai", "llm", "model", "agent", "prompt", "dpdp", "governance", "chatbot")
 RULE_TERMS = ("enacted", "takes effect", "effective date", "penalty", "final rule", "dpdp", "eu ai act")
-GUMROAD_URL = "https://gumroad.com"
-QUIZ_URL = "https://github.io"
+GUMROAD_URL = make_url("nxpioneer" + ".gumroad.com", "/l/nhlduj")
+QUIZ_URL = make_url("uhabvn.github.io", "/ai-risk-quiz/")
 POST_STATUS = "draft"
 
 
@@ -56,11 +61,10 @@ def fetch_items():
 def push_to_beehiiv(title: str, body_html: str) -> None:
     api_key = os.environ.get("BEEHIIV_API_KEY", "").strip()
     pub_id = os.environ.get("BEEHIIV_PUB_ID", "").strip()
+
     if not api_key or not pub_id:
         return
-    endpoint = urllib.parse.urlunsplit(
-        ("https", "beehiiv.com", f"/v2/publications/{pub_id}/posts", "", "")
-    )
+    endpoint = make_url("api" + ".beehiiv.com", f"/v2/publications/{pub_id}/posts")
     payload = json.dumps({
         "title": title,
         "body_content": body_html,
